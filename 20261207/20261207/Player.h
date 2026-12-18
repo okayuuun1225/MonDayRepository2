@@ -14,4 +14,5 @@ public:
     int GetTotalPoint() const;
     int GetCardCount() const;
     void ClearHands();
+    const std::vector<std::unique_ptr<Card>>& GetHands() const;
 };

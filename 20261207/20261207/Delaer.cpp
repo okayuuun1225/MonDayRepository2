@@ -1,7 +1,7 @@
-#include "Delaer.h"
-#include "Config.h"
+﻿#include "Delaer.h"
+#include "BlackJack.h"
 
 bool Delaer::ShouldDrawCard() const
 {
-    return GetTotalPoint() <= Config::DEALER_DRAW_LIMIT;
+    return BlackJack::ShouldDrawCard(*this);
 }

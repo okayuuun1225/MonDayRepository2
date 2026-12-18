@@ -1,6 +1,6 @@
 ﻿#include "Player.h"
 #include "Card.h"
-#include "Config.h"
+#include "BlackJack.h"
 
 #include <iostream>
 #include <utility>
@@ -29,27 +29,7 @@ void Player::DisplayCards() const
 
 int Player::GetTotalPoint() const
 {
-    int total = 0;
-    int aceCount = 0;
-
-    for (const auto& card : hands)
-    {
-        total += card->GetPoint();
-
-        if (card->GetIsAce())
-        {
-            aceCount++;
-        }
-    }
-
-    while (aceCount > 0 && total + (Config::ACE_POINT_ELEVEN - Config::ACE_POINT_ONE)
-        <= Config::BLACKJACK_POINT)
-    {
-        total += Config::ACE_POINT_ELEVEN - Config::ACE_POINT_ONE;
-        aceCount--;
-    }
-
-    return total;
+    return BlackJack::GetTotalPoint(*this);
 }
 
 // 手札の枚数を取得する
@@ -62,4 +42,9 @@ int Player::GetCardCount() const
 void Player::ClearHands()
 {
     hands.clear();
+}
+
+const std::vector<std::unique_ptr<Card>>& Player::GetHands() const
+{
+    return hands;
 }

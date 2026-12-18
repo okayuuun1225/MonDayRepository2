@@ -1,5 +1,6 @@
 ﻿#include "Game.h"
 #include "Config.h"
+#include "BlackJack.h"
 
 #include <iostream>
 #include <limits>
@@ -90,7 +91,7 @@ void Game::PlayerTurn()
 
         if (total >= Config::BLACKJACK_POINT)
         {
-            if (total > Config::BLACKJACK_POINT)
+            if (BlackJack::IsBurst(player))
             {
                 std::cout << "Burst" << std::endl;
             }
@@ -159,59 +160,29 @@ void Game::DealerTurn()
 
 void Game::Juge()
 {
-    int playerTotal = player.GetTotalPoint();
-    int dealerTotal = dealer.GetTotalPoint();
-
     player.DisplayCards();
     dealer.DisplayCards();
     std::cout << "\n";
 
-    bool playerBlackJack = player.GetCardCount() == Config::INITTAL_HAND_COUNT
-        && playerTotal == Config::BLACKJACK_POINT;
-    bool dealerBlackJack = dealer.GetCardCount() == Config::INITTAL_HAND_COUNT
-        && dealerTotal == Config::BLACKJACK_POINT;
+    ChipResult result = BlackJack::Judge(player, dealer);
 
-    // ブラックジャックの判定
-    if (playerBlackJack && dealerBlackJack)
+    switch (result)
     {
-        std::cout << "引き分けです。" << std::endl;
-        chipManager.Settle(ChipResult::Draw);
-    }
-    else if (playerBlackJack)
-    {
-        std::cout << "ブラックジャック！プレイヤーの勝利です。" << std::endl;
-        chipManager.Settle(ChipResult::BlackJack);
-    }
-    else if (dealerBlackJack)
-    {
-        std::cout << "ディーラーのブラックジャックです。" << std::endl;
-        chipManager.Settle(ChipResult::Lose);
-    }
-    else if (playerTotal > Config::BLACKJACK_POINT)
-    {
-        std::cout << "プレイヤーがバーストしました。ディーラーの勝利です。" << std::endl;
-        chipManager.Settle(ChipResult::Lose);
-    }
-    else if (dealerTotal > Config::BLACKJACK_POINT)
-    {
-        std::cout << "ディーラーがバーストしました。プレイヤーの勝利です。" << std::endl;
-        chipManager.Settle(ChipResult::Win);
-    }
-    else if (playerTotal > dealerTotal)
-    {
+    case ChipResult::Win:
         std::cout << "プレイヤーの勝利です。" << std::endl;
-        chipManager.Settle(ChipResult::Win);
-    }
-    else if (playerTotal < dealerTotal)
-    {
-        std::cout << "ディーラーの勝利です。" << std::endl;
-        chipManager.Settle(ChipResult::Lose);
-    }
-    else
-    {
+        break;
+    case ChipResult::BlackJack:
+        std::cout << "ブラックジャック！プレイヤーの勝利です。" << std::endl;
+        break;
+    case ChipResult::Draw:
         std::cout << "引き分けです。" << std::endl;
-        chipManager.Settle(ChipResult::Draw);
+        break;
+    case ChipResult::Lose:
+        std::cout << "ディーラーの勝利です。" << std::endl;
+        break;
     }
+
+    chipManager.Settle(result);
 }
 
 void Game::Update()
@@ -234,10 +205,7 @@ void Game::Update()
         InitializeGame();
 
         // 初期手札でブラックジャックなら勝敗判定へ
-        if (!(player.GetCardCount() == Config::INITTAL_HAND_COUNT
-            && player.GetTotalPoint() == Config::BLACKJACK_POINT)
-            && !(dealer.GetCardCount() == Config::INITTAL_HAND_COUNT
-            && dealer.GetTotalPoint() == Config::BLACKJACK_POINT))
+        if (!BlackJack::IsBlackJack(player) && !BlackJack::IsBlackJack(dealer))
         {
             PlayerTurn();
 
@@ -246,7 +214,7 @@ void Game::Update()
                 return;
             }
 
-            if (player.GetTotalPoint() <= Config::BLACKJACK_POINT)
+            if (!BlackJack::IsBurst(player))
             {
                 DealerTurn();
             }
