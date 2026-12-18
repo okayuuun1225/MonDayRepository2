@@ -1,4 +1,4 @@
-#include "Deck.h"
+ï»¿#include "Deck.h"
 #include "Config.h"
 #include "Card.h"
 
@@ -9,6 +9,7 @@
 
 void Deck::CreateDeck()
 {
+    cards.clear();
     for (int suit = 0; suit < Config::SUIT_COUNT; suit++)
     {
         for (int rank = 1; rank <= Config::CARD_COUNT_PER_SUIT; rank++)
@@ -20,7 +21,7 @@ void Deck::CreateDeck()
 
             if (rank == Config::ACE_RANK)
             {
-                name += "‚ÌA";
+                name += "ã®A";
                 point = Config::ACE_POINT_ONE;
                 isAce = true;
             }
@@ -28,22 +29,22 @@ void Deck::CreateDeck()
             {
                 if (rank == Config::JACK_RANK)
                 {
-                    name += "‚ÌJ";
+                    name += "ã®J";
                 }
                 else if (rank == Config::QUEEN_RANK)
                 {
-                    name += "‚ÌQ";
+                    name += "ã®Q";
                 }
                 else if (rank == Config::KING_RANK)
                 {
-                    name += "‚ÌK";
+                    name += "ã®K";
                 }
 
                 point = Config::FACE_CARD_POINT;
             }
             else
             {
-                name += "‚Ì" + std::to_string(rank);
+                name += "ã®" + std::to_string(rank);
             }
 
             cards.push_back(std::make_unique<Card>(name, point, isAce));

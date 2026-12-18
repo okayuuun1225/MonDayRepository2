@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "Card.h"
 #include <vector>
 #include <memory>
@@ -12,4 +12,6 @@ public:
     void AddCard(std::unique_ptr<Card> card);
     void DisplayCards() const;
     int GetTotalPoint() const;
+    int GetCardCount() const;
+    void ClearHands();
 };

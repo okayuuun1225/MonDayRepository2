@@ -17,6 +17,7 @@ namespace Config
 
 	constexpr int FACE_CARD_POINT = 10;
 
+
 	//山札の設定
 	constexpr int SUIT_COUNT = 4;
 	constexpr int CARD_COUNT_PER_SUIT = 13;
@@ -28,6 +29,7 @@ namespace Config
 	//ゲーム設定
 	constexpr int INITTAL_HAND_COUNT = 2;
 	constexpr int BLACKJACK_POINT = 21;
+	constexpr int CHIP_START_COUNT = 20;
 
 	//ディーラーのカードを引く条件数値
 	constexpr int DEALER_DRAW_LIMIT = 16;
@@ -35,4 +37,6 @@ namespace Config
 	//プレイヤー入力
 	constexpr int CHOICE_HIT = 1;
 	constexpr int CHOICE_STAND = 0;
+
+
 }

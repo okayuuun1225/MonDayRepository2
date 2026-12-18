@@ -1,16 +1,58 @@
-#include "Game.h"
+﻿#include "Game.h"
 #include "Config.h"
 
 #include <iostream>
 #include <limits>
 #include <utility>
 
-Game::Game()
+// ゲームの初期化
+Game::Game() : chipManager(Config::CHIP_START_COUNT)
 {
 }
 
 Game::~Game()
 {
+}
+
+bool Game::BetChips()
+{
+    // 正しい枚数が入力されるまで繰り返す
+    while (true)
+    {
+        std::cout << "所持チップ: " << chipManager.GetChips() << "枚\n";
+        std::cout << "賭けるチップの枚数: ";
+
+        // 賭ける枚数を入力する
+        int betChips;
+        std::cin >> betChips;
+
+        // 入力が終了した場合
+        if (std::cin.eof() || std::cin.bad())
+        {
+            return false;
+        }
+
+        // 数字以外が入力された場合
+        if (std::cin.fail())
+        {
+            std::cin.clear();
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(), '\n');
+
+            std::cout << "数字を入力してください。\n";
+            continue;
+        }
+
+        // 所持チップより多い枚数や0以下は賭けられない
+        if (!chipManager.PlaceBet(betChips))
+        {
+            std::cout << "1枚以上、所持チップ以下で入力してください。\n";
+            continue;
+        }
+
+        // 正常にチップを賭けられた
+        return true;
+    }
 }
 
 void Game::InitializeGame()
@@ -29,8 +71,8 @@ void Game::InitializeGame()
 
 int Game::GetPlayerChoice()
 {
-    std::cout << "�J�[�h�������܂����H(1:����, 0:�����Ȃ�): ";
-    std::cout << "����:";
+    std::cout << "カードを引きますか？(1:引く, 0:引かない): ";
+    std::cout << "入力:";
 
     int choice = 0;
     std::cin >> choice;
@@ -46,9 +88,12 @@ void Game::PlayerTurn()
     {
         int total = player.GetTotalPoint();
 
-        if (total > Config::BLACKJACK_POINT)
+        if (total >= Config::BLACKJACK_POINT)
         {
-            std::cout << "Burst" << std::endl;
+            if (total > Config::BLACKJACK_POINT)
+            {
+                std::cout << "Burst" << std::endl;
+            }
             return;
         }
 
@@ -63,7 +108,7 @@ void Game::PlayerTurn()
         {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "�����ȓ��͂ł��B" << std::endl;
+            std::cout << "無効な入力です。" << std::endl;
             continue;
         }
 
@@ -73,7 +118,7 @@ void Game::PlayerTurn()
 
             if (card == nullptr)
             {
-                std::cout << "�R�D����ł��B" << std::endl;
+                std::cout << "山札が空です。" << std::endl;
                 return;
             }
 
@@ -82,19 +127,19 @@ void Game::PlayerTurn()
         }
         else if (choice == Config::CHOICE_STAND)
         {
-            std::cout << "�J�[�h���������Ƃ���߂܂��B\n";
+            std::cout << "カードを引くことをやめます。\n";
             return;
         }
         else
         {
-            std::cout << "�����̓��͂Ɍ�肪����܂��B\n";
+            std::cout << "数字の入力に誤りがあります。\n";
         }
     }
 }
 
 void Game::DealerTurn()
 {
-    std::cout << "�f�B�[���[�̃^�[���ł��B" << std::endl;
+    std::cout << "ディーラーのターンです。" << std::endl;
 
     while (dealer.ShouldDrawCard())
     {
@@ -102,12 +147,12 @@ void Game::DealerTurn()
 
         if (card == nullptr)
         {
-            std::cout << "�R�D����ł��B" << std::endl;
+            std::cout << "山札が空です。" << std::endl;
             return;
         }
 
         dealer.AddCard(std::move(card));
-        std::cout << "�f�B�[���[���J�[�h�������܂����B" << std::endl;
+        std::cout << "ディーラーがカードを引きました。" << std::endl;
         dealer.DisplayCards();
     }
 }
@@ -121,25 +166,51 @@ void Game::Juge()
     dealer.DisplayCards();
     std::cout << "\n";
 
-    if (playerTotal > Config::BLACKJACK_POINT)
+    bool playerBlackJack = player.GetCardCount() == Config::INITTAL_HAND_COUNT
+        && playerTotal == Config::BLACKJACK_POINT;
+    bool dealerBlackJack = dealer.GetCardCount() == Config::INITTAL_HAND_COUNT
+        && dealerTotal == Config::BLACKJACK_POINT;
+
+    // ブラックジャックの判定
+    if (playerBlackJack && dealerBlackJack)
     {
-        std::cout << "�v���C���[���o�[�X�g���܂����B�f�B�[���[�̏����ł��B" << std::endl;
+        std::cout << "引き分けです。" << std::endl;
+        chipManager.Settle(ChipResult::Draw);
+    }
+    else if (playerBlackJack)
+    {
+        std::cout << "ブラックジャック！プレイヤーの勝利です。" << std::endl;
+        chipManager.Settle(ChipResult::BlackJack);
+    }
+    else if (dealerBlackJack)
+    {
+        std::cout << "ディーラーのブラックジャックです。" << std::endl;
+        chipManager.Settle(ChipResult::Lose);
+    }
+    else if (playerTotal > Config::BLACKJACK_POINT)
+    {
+        std::cout << "プレイヤーがバーストしました。ディーラーの勝利です。" << std::endl;
+        chipManager.Settle(ChipResult::Lose);
     }
     else if (dealerTotal > Config::BLACKJACK_POINT)
     {
-        std::cout << "�f�B�[���[���o�[�X�g���܂����B�v���C���[�̏����ł��B" << std::endl;
+        std::cout << "ディーラーがバーストしました。プレイヤーの勝利です。" << std::endl;
+        chipManager.Settle(ChipResult::Win);
     }
     else if (playerTotal > dealerTotal)
     {
-        std::cout << "�v���C���[�̏����ł��B" << std::endl;
+        std::cout << "プレイヤーの勝利です。" << std::endl;
+        chipManager.Settle(ChipResult::Win);
     }
     else if (playerTotal < dealerTotal)
     {
-        std::cout << "�f�B�[���[�̏����ł��B" << std::endl;
+        std::cout << "ディーラーの勝利です。" << std::endl;
+        chipManager.Settle(ChipResult::Lose);
     }
     else
     {
-        std::cout << "���������ł��B" << std::endl;
+        std::cout << "引き分けです。" << std::endl;
+        chipManager.Settle(ChipResult::Draw);
     }
 }
 
@@ -149,14 +220,41 @@ void Game::Update()
     std::cout << "=======BLACKJACK START=======\n";
     std::cout << "=============================\n";
 
-    deck.CreateDeck();
-    InitializeGame();
-    PlayerTurn();
-
-    if (player.GetTotalPoint() <= Config::BLACKJACK_POINT)
+    // チップがなくなるまでゲームを繰り返す
+    while (!chipManager.IsGameOver())
     {
-        DealerTurn();
+        if (!BetChips())
+        {
+            return;
+        }
+
+        player.ClearHands();
+        dealer.ClearHands();
+        deck.CreateDeck();
+        InitializeGame();
+
+        // 初期手札でブラックジャックなら勝敗判定へ
+        if (!(player.GetCardCount() == Config::INITTAL_HAND_COUNT
+            && player.GetTotalPoint() == Config::BLACKJACK_POINT)
+            && !(dealer.GetCardCount() == Config::INITTAL_HAND_COUNT
+            && dealer.GetTotalPoint() == Config::BLACKJACK_POINT))
+        {
+            PlayerTurn();
+
+            if (std::cin.eof() || std::cin.bad())
+            {
+                return;
+            }
+
+            if (player.GetTotalPoint() <= Config::BLACKJACK_POINT)
+            {
+                DealerTurn();
+            }
+        }
+
+        Juge();
+        std::cout << "所持チップ: " << chipManager.GetChips() << "枚\n";
     }
 
-    Juge();
+    std::cout << "ゲーム終了" << std::endl;
 }

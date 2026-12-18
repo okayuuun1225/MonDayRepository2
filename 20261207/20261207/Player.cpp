@@ -1,4 +1,4 @@
-#include "Player.h"
+﻿#include "Player.h"
 #include "Card.h"
 #include "Config.h"
 
@@ -17,14 +17,14 @@ void Player::AddCard(std::unique_ptr<Card> card)
 
 void Player::DisplayCards() const
 {
-    std::cout << "�v���C���[�̎�D:" << std::endl;
+    std::cout << "プレイヤーの手札:" << std::endl;
 
     for (const auto& card : hands)
     {
         card->Display();
     }
 
-    std::cout << "���v�_��: " << GetTotalPoint() << std::endl;
+    std::cout << "合計点数: " << GetTotalPoint() << std::endl;
 }
 
 int Player::GetTotalPoint() const
@@ -50,4 +50,16 @@ int Player::GetTotalPoint() const
     }
 
     return total;
+}
+
+// 手札の枚数を取得する
+int Player::GetCardCount() const
+{
+    return static_cast<int>(hands.size());
+}
+
+// 手札を初期化する
+void Player::ClearHands()
+{
+    hands.clear();
 }
