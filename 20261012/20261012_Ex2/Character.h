@@ -10,7 +10,7 @@ public:
 
 	string GetName();
 
-	virtual void Attack();
+	virtual void Attack() = 0;
 
 };
 

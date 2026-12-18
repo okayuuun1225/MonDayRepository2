@@ -19,13 +19,15 @@ int main(void)
 	Player player(playerName);
 	cout << "ƒvƒŒƒCƒ„[" << player.GetName() << endl;
 
-	player.Attack();
+	Character* character = &player;
+	character->Attack();
 
 
 	Enemy enemy(enemyName);
 	cout << "“G" << enemy.GetName() << endl;
 
-	enemy.Attack();
+	character = &enemy;
+	character->Attack();
 
 
 	Boss boss(bossName);
